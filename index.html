@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Cursive Studio — Converter + Quiz</title>
+<style>
+  :root{
+    --bg1:#120a1b;
+    --bg2:#211233;
+    --accent:#00fff0; /* cyan */
+    --muted:#9fd3c7;
+    --gold:#ffdd57;
+    --magenta:#ff4dd2;
+    --panel: rgba(255,255,255,0.04);
+    --card:#151326;
+  }
+
+  html,body{height:100%;margin:0;}
+  body{
+    font-family: Inter, system-ui, Arial, sans-serif;
+    background: linear-gradient(135deg,var(--bg1),var(--bg2));
+    color:var(--muted);
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    padding:4vh 4vw;
+    box-sizing:border-box;
+  }
+
+  .app {
+    width:100%;
+    max-width:980px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.02));
+    border-radius:14px;
+    padding:18px;
+    box-shadow: 0 6px 30px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+    backdrop-filter: blur(6px);
+  }
+
+  header {
+    display:flex;
+    gap:16px;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:12px;
+  }
+
+  .brand {
+    display:flex;
+    gap:12px;
+    align-items:center;
+  }
+
+  .logo {
+    width:48px; height:48px; border-radius:10px;
+    background:linear-gradient(135deg,var(--accent),var(--magenta));
+    box-shadow: 0 0 12px rgba(0,255,240,0.12);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; color:#071018;
+  }
+
+  h1{ font-size:20px; margin:0; color:#eafff8; letter-spacing:0.6px;}
+  p.lead{ margin:0; font-size:13px; color:var(--muted); }
+
+  .controls {
+    display:flex;
+    gap:8px;
+    align-items:center;
+  }
+
+  .seg {
+    background:var(--card);
+    border-radius:10px;
+    padding:6px;
+    display:flex;
+    gap:6px;
+  }
+
+  .seg button {
+    background:transparent;
+    border:0;
+    color:var(--muted);
+    padding:8px 12px;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:600;
+  }
+
+  .seg button.active {
+    background: linear-gradient(90deg, rgba(0,255,240,0.08), rgba(255,77,210,0.06));
+    color:var(--accent);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.45), 0 0 8px rgba(0,255,240,0.04);
+  }
+
+  main {
+    display:grid;
+    grid-template-columns: 1fr;
+    gap:14px;
+  }
+
+  /* top row panels */
+  .panel {
+    background:var(--panel);
+    border:1px solid rgba(255,255,255,0.03);
+    border-radius:12px;
+    padding:14px;
+  }
+
+  .row { display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+
+  .stats {
+    display:flex; gap:10px; align-items:center;
+  }
+
+  .stat {
+    min-width:120px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:10px;
+    padding:10px;
+    text-align:center;
+  }
+  .stat .v { font-size:20px; font-weight:700; color:var(--gold); }
+  .stat .t { font-size:12px; color:var(--muted); margin-top:4px; }
+
+  /* converter area */
+  .converter {
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+
+  textarea.input {
+    width:100%;
+    min-height:90px;
+    resize:vertical;
+    padding:12px;
+    font-size:18px;
+    border-radius:10px;
+    border:1px solid rgba(255,255,255,0.04);
+    background: rgba(0,0,0,0.25);
+    color:var(--muted);
+    outline:none;
+  }
+
+  .cursiveOutput {
+    width:100%;
+    min-height:90px;
+    padding:12px;
+    font-size:clamp(26px,6vw,48px);
+    border-radius:10px;
+    background: linear-gradient(180deg, rgba(0,0,0,0.28), rgba(0,0,0,0.2));
+    box-shadow: 0 6px 18px rgba(0,0,0,0.5) inset;
+    color: #83f3bf; /* soft teal */
+    font-family: 'Brush Script MT', cursive;
+    text-align:center;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    word-break:break-word;
+  }
+
+  .small-actions { display:flex; gap:8px; align-items:center; justify-content:center; flex-wrap:wrap; }
+
+  .btn {
+    border:0; padding:10px 14px;
+    border-radius:10px; cursor:pointer; font-weight:700;
+    background:linear-gradient(90deg,var(--accent),var(--magenta));
+    color:#041018; box-shadow:0 6px 18px rgba(0,0,0,0.45);
+  }
+
+  .btn.secondary {
+    background:transparent;
+    border:1px solid rgba(255,255,255,0.04);
+    color:var(--muted);
+    box-shadow:none;
+  }
+
+  /* quiz area */
+  .quiz {
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    align-items:center;
+  }
+
+  .quiz .block {
+    width:100%;
+    max-width:800px;
+    padding:18px;
+    border-radius:12px;
+    background: linear-gradient(180deg, rgba(0,0,0,0.26), rgba(0,0,0,0.18));
+    text-align:center;
+    font-family:'Brush Script MT', cursive;
+    color:#86f0c1;
+    font-size:clamp(34px,9vw,72px);
+    box-shadow: 0 8px 26px rgba(0,0,0,0.6) inset;
+  }
+
+  .quiz input {
+    width:80%;
+    font-size:18px;
+    padding:12px;
+    border-radius:10px;
+    border:1px solid rgba(255,255,255,0.04);
+    background:rgba(0,0,0,0.3);
+    color:var(--muted);
+    outline:none;
+    text-align:center;
+  }
+
+  .feedback {
+    font-size:16px;
+    min-height:22px;
+    color:var(--muted);
+    font-weight:700;
+  }
+
+  /* footer small */
+  footer{ margin-top:8px; text-align:center; color:rgba(255,255,255,0.35); font-size:13px; }
+
+  /* responsive tweaks */
+  @media (min-width:900px){
+    main{ grid-template-columns: 1fr 420px; align-items:start; }
+    .converter, .quiz { min-height:320px; }
+    .cursiveOutput{ min-height:130px; }
+    .panel.side { padding:18px; }
+  }
+
+</style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="Cursive Studio">
+    <header>
+      <div class="brand">
+        <div class="logo">CS</div>
+        <div>
+          <h1>Cursive Studio</h1>
+          <p class="lead">Converter + Quiz — practice reading and writing cursive</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="seg" role="tablist">
+          <button id="tabConverter" class="active" role="tab" aria-selected="true">Converter</button>
+          <button id="tabQuiz" role="tab">Quiz</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- LEFT: Converter / or Quiz content -->
+      <section id="leftPanel">
+
+        <!-- Converter Panel -->
+        <div id="panelConverter" class="panel converter" aria-hidden="false">
+          <div class="row">
+            <div style="flex:1">
+              <label for="plainInput" style="font-weight:700;color:var(--muted);font-size:13px">Type text (normal)</label>
+              <textarea id="plainInput" class="input" placeholder="Type normal text here... e.g. Hello students"></textarea>
+            </div>
+          </div>
+
+          <div>
+            <label style="font-weight:700;color:var(--muted);font-size:13px">Cursive Output</label>
+            <div id="cursiveOutput" class="cursiveOutput" aria-live="polite"></div>
+          </div>
+
+          <div class="small-actions">
+            <button id="copyCursive" class="btn secondary">Copy Cursive</button>
+            <button id="autoCorrect" class="btn secondary">Auto-Capitalize</button>
+            <button id="speakCursive" class="btn">Speak</button>
+            <button id="clearConverter" class="btn secondary">Clear</button>
+          </div>
+        </div>
+
+        <!-- Quiz Panel -->
+        <div id="panelQuiz" class="panel quiz" aria-hidden="true" style="display:none;">
+          <div class="row" style="width:100%; justify-content:space-between; align-items:center;">
+            <div>
+              <div class="stat" style="min-width:110px; padding:8px; text-align:left;">
+                <div style="color:var(--gold); font-weight:800; font-size:18px" id="scoreVal">Score: 0</div>
+                <div style="font-size:12px;color:var(--muted)">Points</div>
+              </div>
+            </div>
+
+            <div style="text-align:right;">
+              <div style="font-size:14px; color:var(--muted)">High Score</div>
+              <div style="color:var(--accent); font-weight:800; font-size:18px" id="hsVal">0</div>
+            </div>
+          </div>
+
+          <div class="block" id="quizBlock" aria-live="polite">𝓗𝓔𝓛𝓛𝓞</div>
+
+          <input id="quizInput" type="text" placeholder="Type the normal letters here (e.g. HELLO)" autocomplete="off" />
+
+          <div style="display:flex; gap:8px;">
+            <button id="submitQuiz" class="btn">Submit</button>
+            <button id="skipQuiz" class="btn secondary">Skip</button>
+            <button id="resetScore" class="btn secondary">Reset Score</button>
+          </div>
+
+          <div class="feedback" id="quizFeedback" aria-live="polite"></div>
+        </div>
+
+      </section>
+
+      <!-- RIGHT: Info / Tips / Quick Actions -->
+      <aside class="panel side" style="min-width:260px;">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <div style="font-weight:800;color:var(--muted);font-size:13px">Quick Tips</div>
+            <div style="font-size:13px;color:var(--muted)">• Read the cursive carefully before typing<br>• Use Auto-Capitalize for proper case<br>• Copy result to paste on docs or chat</div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <div style="font-weight:800;color:var(--muted);font-size:13px">Game Mode</div>
+            <div style="font-size:13px;color:var(--muted)">Block blast flow — each correct block gives points. No levels — difficulty increases automatically over time.</div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <div style="font-weight:800;color:var(--muted);font-size:13px">Share / Save</div>
+            <div style="font-size:13px;color:var(--muted)">Use the Copy button or take a screenshot. High score saves on your device automatically.</div>
+          </div>
+
+          <div style="margin-top:6px;">
+            <button id="playPronounceAll" class="btn secondary">Pronounce Block (Quiz)</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer>Made for school projects • Tarlac National High School — Cursive Studio</footer>
+  </div>
+
+<script>
+/* ---------------------------
+   Cursive mappings (upper+lower)
+   --------------------------- */
+const fancyCaps = {
+  'A':'𝓐','B':'𝓑','C':'𝓒','D':'𝓓','E':'𝓔','F':'𝓕','G':'𝓖',
+  'H':'𝓗','I':'𝓘','J':'𝓙','K':'𝓚','L':'𝓛','M':'𝓜','N':'𝓝',
+  'O':'𝓞','P':'𝓟','Q':'𝓠','R':'𝓡','S':'𝓢','T':'𝓣','U':'𝓤',
+  'V':'𝓥','W':'𝓦','X':'𝓧','Y':'𝓨','Z':'𝓩'
+};
+const fancyLower = {
+  'a':'𝓪','b':'𝓫','c':'𝓬','d':'𝓭','e':'𝓮','f':'𝓯','g':'𝓰',
+  'h':'𝓱','i':'𝓲','j':'𝓳','k':'𝓬','l':'𝓵','m':'𝓶','n':'𝓷',
+  'o':'𝓸','p':'𝓹','q':'𝓺','r':'𝓻','s':'𝓼','t':'𝓽','u':'𝓾',
+  'v':'𝓿','w':'𝔀','x':'𝔁','y':'𝔂','z':'𝔃'
+};
+
+/* Utility: convert any text to cursive unicode (preserve spaces/punctuation) */
+function toCursive(text){
+  let res = '';
+  for(let ch of text){
+    if(fancyCaps[ch]) res += fancyCaps[ch];
+    else if(fancyLower[ch]) res += fancyLower[ch];
+    else res += ch;
+  }
+  return res;
+}
+
+/* ---------------------------
+   Converter functionality
+   --------------------------- */
+const plainInput = document.getElementById('plainInput');
+const cursiveOutput = document.getElementById('cursiveOutput');
+const copyCursive = document.getElementById('copyCursive');
+const autoCorrect = document.getElementById('autoCorrect');
+const speakCursive = document.getElementById('speakCursive');
+const clearConverter = document.getElementById('clearConverter');
+
+function updateCursiveOutput(){
+  const txt = plainInput.value;
+  cursiveOutput.textContent = toCursive(txt);
+}
+plainInput.addEventListener('input', updateCursiveOutput);
+
+copyCursive.addEventListener('click', async ()=>{
+  try{
+    await navigator.clipboard.writeText(cursiveOutput.textContent);
+    flash(feedbackEl(), "Cursive copied!", "#00fff0");
+  }catch(e){
+    flash(feedbackEl(), "Copy failed", "#e76f51");
+  }
+});
+
+autoCorrect.addEventListener('click', ()=>{
+  // Capitalize first letter of each word
+  const t = plainInput.value.trim().split(/\s+/).map(w=>{
+    return w.charAt(0).toUpperCase() + w.slice(1);
+  }).join(' ');
+  plainInput.value = t;
+  updateCursiveOutput();
+});
+
+clearConverter.addEventListener('click', ()=>{
+  plainInput.value = '';
+  updateCursiveOutput();
+});
+
+/* Pronounce (Web Speech API) with fallback */
+speakCursive.addEventListener('click', ()=>{
+  const text = plainInput.value.trim();
+  if(!text) { flash(feedbackEl(), "Type something first", "#e7c"), null; return; }
+  if('speechSynthesis' in window){
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    // pick a voice if available (try prefered)
+    const voices = speechSynthesis.getVoices();
+    if(voices.length) u.voice = voices.find(v=>v.lang.includes('en')) || voices[0];
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  } else {
+    flash(feedbackEl(), "Speech not supported in this browser", "#e74c3c");
+  }
+});
+
+/* ---------------------------
+   Tab switching (Converter / Quiz)
+   --------------------------- */
+const tabConverter = document.getElementById('tabConverter');
+const tabQuiz = document.getElementById('tabQuiz');
+const panelConverter = document.getElementById('panelConverter');
+const panelQuiz = document.getElementById('panelQuiz');
+
+tabConverter.addEventListener('click', ()=>{
+  tabConverter.classList.add('active');
+  tabQuiz.classList.remove('active');
+  panelConverter.style.display = ''; panelConverter.setAttribute('aria-hidden','false');
+  panelQuiz.style.display = 'none'; panelQuiz.setAttribute('aria-hidden','true');
+});
+
+tabQuiz.addEventListener('click', ()=>{
+  tabQuiz.classList.add('active');
+  tabConverter.classList.remove('active');
+  panelQuiz.style.display = ''; panelQuiz.setAttribute('aria-hidden','false');
+  panelConverter.style.display = 'none'; panelConverter.setAttribute('aria-hidden','true');
+});
+
+/* ---------------------------
+   Quiz functionality (Block Blast progressive)
+   --------------------------- */
+const quizBlock = document.getElementById('quizBlock');
+const quizInput = document.getElementById('quizInput');
+const submitQuiz = document.getElementById('submitQuiz');
+const skipQuiz = document.getElementById('skipQuiz');
+const resetScore = document.getElementById('resetScore');
+const quizFeedback = document.getElementById('quizFeedback');
+const scoreVal = document.getElementById('scoreVal');
+const hsVal = document.getElementById('hsVal');
+const playPronounceAll = document.getElementById('playPronounceAll');
+
+let blocks = [
+  "HELLO",
+  "STUDY DAILY",
+  "PRACTICE CURSIVE",
+  "SMALL WORDS FIRST",
+  "KEEP TYPING",
+  "BLOCK BLAST",
+  "CHALLENGE YOURSELF",
+  "YOU CAN DO IT",
+  "MASTER THIS",
+  "NEVER GIVE UP",
+  "HELLO WORLD",
+  "Blood strike",
+];
+
+// make it progressive: duplicate and increase complexity later
+function generateProgressiveBlocks(){
+  let out = [];
+  for(let i=0;i<blocks.length;i++){
+    // push basic
+    out.push(blocks[i]);
+    // push a harder version with extra words
+    out.push(blocks[i] + " " + (i%2===0? "NOW": "ALWAYS"));
+  }
+  // shuffle
+  return out.sort(()=>0.5 - Math.random());
+}
+let quizBlocks = generateProgressiveBlocks();
+
+/* score + highscore */
+let score = 0;
+let highScore = Number(localStorage.getItem('cursiveHigh') || 0);
+hsVal.textContent = highScore;
+
+let currentBlockIndex = 0;
+
+function renderBlock(){
+  const b = quizBlocks[currentBlockIndex];
+  quizBlock.textContent = toCursive(b);
+  quizInput.value = '';
+  quizFeedback.textContent = '';
+  // adaptive font-size adjust if too long (handled by clamp in CSS)
+}
+function updateScoreDisplay(){
+  scoreVal.textContent = "Score: " + score;
+  // save HS if beaten
+  if(score > highScore){
+    highScore = score;
+    localStorage.setItem('cursiveHigh', highScore);
+    hsVal.textContent = highScore;
+  }
+}
+
+/* check answer */
+submitQuiz.addEventListener('click', ()=> processAnswer(false) );
+quizInput.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') processAnswer(false); });
+
+skipQuiz.addEventListener('click', ()=> processAnswer(true) );
+
+resetScore.addEventListener('click', ()=>{
+  score = 0;
+  updateScoreDisplay();
+  flash(quizFeedback, "Score reset", "#e7e");
+});
+
+/* process answer: if skip then show correct; if answer then check */
+function processAnswer(skipped){
+  const correct = quizBlocks[currentBlockIndex];
+  const answer = quizInput.value.trim().toUpperCase();
+
+  if(skipped){
+    flash(quizFeedback, "Skipped — correct: " + correct, "#e7c3c3");
+  } else {
+    if(answer === correct){
+      score += Math.max(5, Math.floor(correct.length * 2)); // points scale with length
+      flash(quizFeedback, "Correct! +" + Math.max(5, Math.floor(correct.length * 2)), "#2ecc71");
+    } else {
+      flash(quizFeedback, "Wrong! Correct: " + correct, "#e74c3c");
+    }
+  }
+
+  updateScoreDisplay();
+  // next block
+  currentBlockIndex = (currentBlockIndex + 1) % quizBlocks.length;
+  renderBlock();
+}
+
+/* pronounce current quiz block */
+playPronounceAll.addEventListener('click', ()=> pronounceText(quizBlocks[currentBlockIndex]) );
+
+/* pronounce helper */
+function pronounceText(text){
+  if('speechSynthesis' in window){
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    const voices = speechSynthesis.getVoices();
+    if(voices.length) u.voice = voices.find(v=>v.lang.includes('en')) || voices[0];
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  } else {
+    flash(quizFeedback, "Speech not supported", "#e74c3c");
+  }
+}
+
+/* helper: small flash message in an element */
+function flash(el, msg, color){
+  el.textContent = msg;
+  el.style.color = color || 'var(--muted)';
+  setTimeout(()=>{ if(el.textContent === msg) el.textContent = ''; }, 2200);
+}
+
+/* small span for converter feedback (reuses right feedback area) */
+function feedbackEl(){ return document.getElementById('quizFeedback') || document.getElementById('feedback'); }
+
+/* init */
+updateCursiveOutput();
+renderBlock();
+updateScoreDisplay();
+
+/* Accessibility: focus input when switching */
+tabQuiz.addEventListener('click', ()=> setTimeout(()=> quizInput.focus(),120));
+tabConverter.addEventListener('click', ()=> setTimeout(()=> plainInput.focus(),120));
+
+/* Small polish: when open page, try to load voices (some browsers delay) */
+if('speechSynthesis' in window){
+  speechSynthesis.getVoices();
+}
+</script>
+</body>
+</html>
